@@ -1,0 +1,5 @@
+groups:
+  - name: sap_custom_metrics
+    rules:
+      - record: va01_avg_response_time  # THIS IS YOUR NEW METRIC NAME
+        expr: avg(last_over_time(responsetime{request="VA01"}[15m]))

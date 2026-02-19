@@ -1,0 +1,150 @@
+global:
+  scrape_interval: 1m
+  evaluation_interval: 1m
+
+rule_files:
+  - "/etc/prometheus/rules.yml"
+
+scrape_configs:
+
+  # -------------------------------
+  # Job 1: ABAP Response Time
+  # -------------------------------
+  - job_name: 'sap-cloud-alm-response-time'
+    scheme: https
+    scrape_interval: 1m
+    honor_timestamps: false
+    metrics_path: '/api/calm-metrics/v1/metrics'
+
+    params:
+      version: ['V1']
+      provider: ['hm']
+      period: ['C15Mi']
+      resolution: ['15Mi']
+      metrics: ['measure:value;method:MAX']
+      dimensions: ['serviceId,serviceType,serviceName,metricName, metricId, metricLabel']
+      serviceId: ['<Enter Service ID of SAP system you want to monitor>']  #Service ID can be obtained from CALM UI or run the program without this filter to get all service ID in your calm
+      metricId: ['203f0d6a-4531-3163-b101-4a88cfef29e5'] #ABAP Response Time
+      format: ['text']
+
+    oauth2:
+      client_id: "<<Client ID>>"
+      client_secret: "<<Client secret>>"
+      token_url: "https://<<CALM-Tenant>>.authentication.eu10.hana.ondemand.com/oauth/token"
+      scopes: []
+    
+    static_configs:
+      - targets: ['eu10.alm.cloud.sap'] #change if needed according to your CALM tenant
+  
+  # -------------------------------
+  # Job 2: Workprocess (Running)
+  # -------------------------------
+  - job_name: 'sap-cloud-alm-wp-running'
+    scheme: https
+    scrape_interval: 1m
+    honor_timestamps: false
+    metrics_path: '/api/calm-metrics/v1/metrics'
+
+    params:
+      version: ['V1']
+      provider: ['hm']
+      period: ['C15Mi']
+      resolution: ['15Mi']
+      metrics: ['measure:value;method:MAX']
+      dimensions: ['serviceId,serviceType,serviceName,metricName, metricId, metricLabel']
+      serviceId: ['<Enter Service ID of SAP system you want to monitor>'] 
+      metricId: ['b4c46501-344c-3ec6-b799-64c18d5dd5bf'] #Workprcess (Running)
+      format: ['text']
+
+    oauth2:
+      client_id: "<<Client ID>>"
+      client_secret: "<<Client secret>>"
+      token_url: "https://<<CALM-Tenant>>.authentication.eu10.hana.ondemand.com/oauth/token"
+      scopes: []
+    
+    static_configs:
+      - targets: ['eu10.alm.cloud.sap'] #change if needed according to your CALM tenant
+
+  # -------------------------------
+  # Job 3: HANA Disk
+  # -------------------------------
+  - job_name: 'sap-cloud-alm-hana-disk'
+    scheme: https
+    scrape_interval: 30m
+    honor_timestamps: false
+    metrics_path: '/api/calm-metrics/v1/metrics'
+
+    params:
+      provider: ['hm']
+      period: ['C30Mi']
+      resolution: ['30Mi']
+      metrics: ['measure:usage']
+      dimensions: ['serviceId,serviceType,serviceName,metricName, metricId, metricLabel']
+      serviceId: ['<Enter Service ID of SAP system you want to monitor>'] 
+      metricId: ['d7d2e643-efdc-34c8-a52a-4c35198c6d57'] #HANA Disk
+      format: ['text']
+
+    oauth2:
+      client_id: "<<Client ID>>"
+      client_secret: "<<Client secret>>"
+      token_url: "https://<<CALM-Tenant>>.authentication.eu10.hana.ondemand.com/oauth/token"
+      scopes: []
+    
+    static_configs:
+      - targets: ['eu10.alm.cloud.sap'] #change if needed according to your CALM tenant
+  
+  # -------------------------------
+  # Job 4: Instance availablity
+  # -------------------------------
+  - job_name: 'sap-cloud-alm-availablity'
+    scheme: https
+    scrape_interval: 15m
+    honor_timestamps: false
+    metrics_path: '/api/calm-metrics/v1/metrics'
+
+    params:
+      provider: ['hm']
+      period: ['C15Mi']
+      resolution: ['15Mi']
+      metrics: ['measure:value']
+      dimensions: ['serviceId,serviceType,serviceName,metricName, metricId, metricLabel']
+      serviceId: ['<Enter Service ID of SAP system you want to monitor>'] 
+      metricId: ['688b68d9-e6a1-336e-9e06-f87b4ebfc322'] # SAP Instance availablity
+      format: ['text']
+
+    oauth2:
+      client_id: "<<Client ID>>"
+      client_secret: "<<Client secret>>"
+      token_url: "https://<<CALM-Tenant>>.authentication.eu10.hana.ondemand.com/oauth/token"
+      scopes: []
+    
+    static_configs:
+      - targets: ['eu10.alm.cloud.sap'] #change if needed according to your CALM tenant
+
+  # -------------------------------
+  # Job 4: Real user monitoring
+  # -------------------------------
+  - job_name: 'sap-cloud-alm-rum'
+    honor_labels: true
+    scheme: https
+    metrics_path: '/api/calm-metrics/v1/metrics'
+    params:
+      version: ['V1']
+      provider: ['rum']         
+      period: ['C15Mi']
+      resolution: ['15Mi']
+      metrics: ['measure:responseTime'] 
+      dimensions: ['serviceId,serviceName, serviceType, requestType, request, user']
+      serviceId: ['<Enter Service ID of SAP system you want to monitor>'] 
+      request: ['VA01', 'VA02', 'ME21N']
+      format: ['text']
+
+    oauth2:
+      client_id: "<<Client ID>>"
+      client_secret: "<<Client secret>>"
+      token_url: "https://<<CALM-Tenant>>.authentication.eu10.hana.ondemand.com/oauth/token"
+      scopes: []
+    
+    static_configs:
+      - targets: ['eu10.alm.cloud.sap'] #change if needed according to your CALM tenant
+
